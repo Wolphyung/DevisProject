@@ -4,7 +4,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\ProjetController;
 use App\Http\Controllers\DevisController;
 use App\Http\Controllers\AIController;
 use App\Http\Controllers\ContactController;
@@ -60,12 +59,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Routes projets
     Route::prefix('projects')->group(function () {
-        Route::get('/', [ProjetController::class, 'index']);           // Liste tous les projets
-        Route::post('/', [ProjetController::class, 'store']);          // Créer un projet
-        Route::get('/{id}', [ProjetController::class, 'show']);        // Afficher un projet
-        Route::put('/{id}', [ProjetController::class, 'update']);     // Modifier un projet
-        Route::delete('/{id}', [ProjetController::class, 'destroy']); // Supprimer un projet
-        Route::get('/{id}/files', [ProjetController::class, 'getFichiers']); // Fichiers du projet
+        Route::get('/', [ProjectController::class, 'index']);           // Liste tous les projets
+        Route::post('/', [ProjectController::class, 'store']);          // Créer un projet
+        Route::get('/{id}', [ProjectController::class, 'show']);        // Afficher un projet
+        Route::put('/{id}', [ProjectController::class, 'update']);     // Modifier un projet
+        Route::delete('/{id}', [ProjectController::class, 'destroy']); // Supprimer un projet
+        Route::get('/{id}/files', [ProjectController::class, 'getFichiers']); // Fichiers du projet
     });
 
     // Routes devis
