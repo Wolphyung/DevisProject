@@ -28,12 +28,13 @@ class LoginController extends Controller
             ]);
         }
 
-        // Création du token
+        // Création du token Sanctum
         $token = $user->createToken('auth_token')->plainTextToken;
 
+        // Réponse adaptée à ton api.js (CHOIX 1)
         return response()->json([
             'message' => 'Connexion réussie',
-            'access_token' => $token,
+            'token' => $token, // <-- IMPORTANT (nom attendu par React)
             'token_type' => 'Bearer',
             'user' => [
                 'id' => $user->id,
@@ -50,11 +51,11 @@ class LoginController extends Controller
     {
         try {
             $request->user()->currentAccessToken()->delete();
-            
+
             return response()->json([
                 'message' => 'Déconnexion réussie'
             ]);
-            
+
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Erreur lors de la déconnexion',

@@ -18,9 +18,6 @@ class ProjectFile extends Model
         'original_name'
     ];
 
-    /**
-     * Relation avec le projet
-     */
     public function project()
     {
         return $this->belongsTo(Project::class);

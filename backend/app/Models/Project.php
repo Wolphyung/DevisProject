@@ -2,10 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Project extends Model
 {
@@ -19,8 +17,7 @@ class Project extends Model
         'start_date',
         'end_date',
         'estimated_budget',
-        'prix',
-        'fichiers'
+        'prix'
     ];
 
     protected $casts = [
@@ -28,38 +25,15 @@ class Project extends Model
         'end_date' => 'date',
         'estimated_budget' => 'decimal:2',
         'prix' => 'decimal:2',
-        'fichiers' => 'array'
     ];
 
-    /**
-     * Relation avec l'utilisateur
-     */
-    public function user(): BelongsTo
+    public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Relation avec les fichiers (si vous utilisez la table pivot)
-     */
-    public function files(): HasMany
+    public function files()
     {
         return $this->hasMany(ProjectFile::class);
-    }
-
-    /**
-     * Scope pour les projets d'un utilisateur spécifique
-     */
-    public function scopeForUser($query, $userId)
-    {
-        return $query->where('user_id', $userId);
-    }
-
-    /**
-     * Scope pour filtrer par statut
-     */
-    public function scopeWithStatus($query, $status)
-    {
-        return $query->where('status', $status);
     }
 }
