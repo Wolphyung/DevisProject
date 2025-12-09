@@ -57,7 +57,7 @@ const sanctumApi = axios.create({
 // =====================================
 export const authAPI = {
   login: async (credentials) => {
-    await sanctumApi.get("/sanctum/csrf-cookie"); // Si tu utilises CSRF Sanctum
+
     const response = await api.post("/login", credentials);
 
     if (response.data.token) {
