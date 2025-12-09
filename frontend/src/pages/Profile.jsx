@@ -1,7 +1,7 @@
 // src/pages/Profile.jsx
 import React, { useState, useEffect } from 'react'
 import Sidebar from "../components/layout/Sidebar"
-import api from '../services/api' // ton api.js pour les requêtes
+import api from '../services/api'
 
 const Profile = () => {
   const [user, setUser] = useState({
@@ -18,13 +18,14 @@ const Profile = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await api.get('/user') // endpoint pour récupérer l'utilisateur connecté
+        const response = await api.get('/user')
         const data = response.data.data || response.data
+
         setUser({
           firstName: data.first_name,
           lastName: data.last_name,
           email: data.email,
-          password: '' // ne jamais récupérer le vrai mot de passe, on laisse vide pour la saisie
+          password: ''
         })
       } catch (err) {
         console.error('Erreur chargement profil:', err)
@@ -37,7 +38,7 @@ const Profile = () => {
   }, [])
 
   const handleChange = (e) => {
-    setUser({...user, [e.target.name]: e.target.value})
+    setUser({ ...user, [e.target.name]: e.target.value })
   }
 
   const handleSave = async () => {
@@ -45,15 +46,19 @@ const Profile = () => {
     setMessage(null)
     try {
       const payload = {
-        email: user.email,
+        first_name: user.firstName,
+        last_name: user.lastName,
+        email: user.email
       }
-      // Si mot de passe rempli, on l'envoie
+
       if (user.password.trim() !== '') {
         payload.password = user.password
       }
-      await api.put('/user', payload) // endpoint pour mettre à jour l'utilisateur
+
+      await api.put('/user', payload)
+
       setMessage('Profil mis à jour avec succès.')
-      setUser({...user, password: ''}) // vider le champ mot de passe
+      setUser({ ...user, password: '' })
     } catch (err) {
       console.error('Erreur sauvegarde profil:', err)
       setMessage(err.response?.data?.message || 'Erreur lors de la mise à jour.')
@@ -90,24 +95,58 @@ const Profile = () => {
         )}
 
         <div className="card p-4 shadow-sm">
+
           <div className="mb-3">
             <label className="form-label fw-bold">Nom</label>
-            <input type="text" className="form-control" value={user.lastName} name="lastName" disabled />
+            <input 
+              type="text" 
+              className="form-control" 
+              value={user.lastName} 
+              name="lastName" 
+              onChange={handleChange}
+            />
           </div>
+
           <div className="mb-3">
             <label className="form-label fw-bold">Prénom</label>
-            <input type="text" className="form-control" value={user.firstName} name="firstName" disabled />
+            <input 
+              type="text" 
+              className="form-control" 
+              value={user.firstName} 
+              name="firstName" 
+              onChange={handleChange}
+            />
           </div>
+
           <div className="mb-3">
             <label className="form-label fw-bold">Email</label>
-            <input type="email" className="form-control" value={user.email} name="email" onChange={handleChange} />
+            <input 
+              type="email" 
+              className="form-control" 
+              value={user.email} 
+              name="email" 
+              onChange={handleChange}
+            />
           </div>
+
           <div className="mb-3">
             <label className="form-label fw-bold">Mot de passe</label>
-            <input type="password" className="form-control" value={user.password} name="password" onChange={handleChange} placeholder="Laissez vide pour ne pas changer"/>
+            <input 
+              type="password" 
+              className="form-control" 
+              value={user.password} 
+              name="password" 
+              onChange={handleChange} 
+              placeholder="Laissez vide pour ne pas changer"
+            />
           </div>
+
           <div className="text-center">
-            <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
+            <button 
+              className="btn btn-primary" 
+              onClick={handleSave} 
+              disabled={saving}
+            >
               {saving ? 'Enregistrement...' : 'Enregistrer les modifications'}
             </button>
           </div>

@@ -94,6 +94,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/conversion-rates', [DashboardController::class, 'getConversionRates']);
     });
 
+    Route::post('/devis/ai', [DevisController::class, 'generateDevisFromAI']);
+
 });
 
 

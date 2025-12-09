@@ -13,7 +13,7 @@ class Devis extends Model
     protected $primaryKey = 'id_devis';
 
     protected $fillable = [
-        'id_projet',
+        'id_project', // ⚠️ Changé de 'id_projet' à 'id_project' pour correspondre à la table
         'numero_devis',
         'montant_total',
         'devise',
@@ -23,19 +23,22 @@ class Devis extends Model
         'description',
         'quantite',
         'prix_unitaire',
-        'categorie'
+        'categorie',
+        'date_generation',
+        'items_data'
     ];
 
     protected $casts = [
         'montant_total' => 'decimal:2',
         'prix_unitaire' => 'decimal:2',
         'date_generation' => 'datetime',
+        'items_data' => 'array'
     ];
 
-    // Relation avec le projet
-    public function projet()
+    // ⚠️ Relation corrigée avec Project (anglais)
+    public function project()
     {
-        return $this->belongsTo(Projet::class, 'id_projet', 'id_projet');
+        return $this->belongsTo(Project::class, 'id_project', 'id');
     }
 
     // Accesseur pour le statut
@@ -50,7 +53,7 @@ class Devis extends Model
         return $statuts[$this->statut] ?? $this->statut;
     }
 
-    // Scope pour les statuts
+    // Scopes
     public function scopeBrouillon($query)
     {
         return $query->where('statut', 'brouillon');

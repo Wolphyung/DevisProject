@@ -18,6 +18,7 @@
     "file-saver": "^2.0.5",
     "multer": "^2.0.2",
     "multer-storage-cloudinary": "^4.0.0",
+    "openai": "^6.10.0",
     "react": "^19.2.0",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.2.0",

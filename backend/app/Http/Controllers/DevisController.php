@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Devis;
-use App\Models\Projet;
+use App\Models\Project; // ⚠️ Import du modèle Project (anglais)
 use App\Models\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use OpenAI\Laravel\Facades\OpenAI;
 
 class DevisController extends Controller
 {
@@ -19,7 +20,8 @@ class DevisController extends Controller
     public function index(): JsonResponse
     {
         try {
-            $devis = Devis::with('projet')->get();
+            // ⚠️ Relation corrigée 'project' au lieu de 'projet'
+            $devis = Devis::with('project')->get();
 
             return response()->json([
                 'success' => true,
@@ -42,7 +44,8 @@ class DevisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'id_projet' => 'required|exists:projets,id_projet',
+                // ⚠️ Corrigé: 'id_project' et table 'project' (anglais)
+                'id_project' => 'required|exists:project,id',
                 'numero_devis' => 'required|string|unique:devis,numero_devis',
                 'montant_total' => 'required|numeric|min:0',
                 'devise' => 'required|string|max:10',
@@ -58,7 +61,7 @@ class DevisController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $devis->load('projet'),
+                'data' => $devis->load('project'),
                 'message' => 'Devis créé avec succès'
             ], 201);
 
@@ -83,7 +86,7 @@ class DevisController extends Controller
     public function show(string $id): JsonResponse
     {
         try {
-            $devis = Devis::with('projet')->findOrFail($id);
+            $devis = Devis::with('project')->findOrFail($id);
 
             return response()->json([
                 'success' => true,
@@ -108,7 +111,8 @@ class DevisController extends Controller
             $devis = Devis::findOrFail($id);
 
             $validated = $request->validate([
-                'id_projet' => 'sometimes|exists:projets,id_projet',
+                // ⚠️ Corrigé: 'id_project' et table 'project'
+                'id_project' => 'sometimes|exists:project,id',
                 'numero_devis' => 'sometimes|string|unique:devis,numero_devis,' . $id . ',id_devis',
                 'montant_total' => 'sometimes|numeric|min:0',
                 'devise' => 'sometimes|string|max:10',
@@ -124,7 +128,7 @@ class DevisController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $devis->load('projet'),
+                'data' => $devis->load('project'),
                 'message' => 'Devis mis à jour avec succès'
             ]);
 
@@ -237,7 +241,7 @@ class DevisController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $newDevis->load('projet'),
+                'data' => $newDevis->load('project'),
                 'message' => 'Devis dupliqué avec succès'
             ], 201);
 
@@ -300,22 +304,22 @@ class DevisController extends Controller
     }
 
     /**
-     * NOUVELLE MÉTHODE: Générer un devis depuis un projet (méthode manquante)
+     * Générer un devis depuis un projet
      */
-    public function generateFromProject(Request $request, $projetId): JsonResponse
+    public function generateFromProject(Request $request, $projectId): JsonResponse
     {
         try {
-            Log::info('Début génération devis depuis projet', [
-                'projet_id' => $projetId,
+            Log::info('Début génération devis depuis project', [
+                'project_id' => $projectId,
                 'donnees' => $request->all()
             ]);
 
             // Trouver le projet
-            $projet = Projet::find($projetId);
-            if (!$projet) {
+            $project = Project::find($projectId);
+            if (!$project) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Projet non trouvé'
+                    'message' => 'Project non trouvé'
                 ], 404);
             }
 
@@ -325,21 +329,21 @@ class DevisController extends Controller
                 'contact_id' => 'sometimes|exists:contacts,id'
             ]);
 
-            // Générer les données du devis (avec IA ou logique métier)
-            $devisData = $this->generateDevisData($projet, $validated);
+            // Générer les données du devis
+            $devisData = $this->generateDevisData($project, $validated);
 
             // Générer un numéro de devis unique
             $numeroDevis = $this->generateDevisNumber();
 
             // Créer le devis dans la base de données
             $devis = Devis::create([
-                'id_projet' => $projetId,
+                'id_project' => $projectId, // ⚠️ 'id_project' et non 'id_projet'
                 'numero_devis' => $numeroDevis,
                 'montant_total' => $devisData['total_amount'],
                 'devise' => $devisData['currency'] ?? 'EUR',
                 'jours_validite' => $devisData['validity_days'] ?? 30,
                 'statut' => 'brouillon',
-                'description' => $validated['description'] ?? $projet->description ?? 'Devis généré automatiquement',
+                'description' => $validated['description'] ?? $project->description ?? 'Devis généré automatiquement',
                 'quantite' => 1,
                 'prix_unitaire' => $devisData['total_amount'],
                 'categorie' => $devisData['category'] ?? 'Général',
@@ -355,7 +359,7 @@ class DevisController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Devis généré avec succès',
-                'quote' => $devis->load('projet')
+                'quote' => $devis->load('project')
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -381,7 +385,7 @@ class DevisController extends Controller
     }
 
     /**
-     * NOUVELLE MÉTHODE: Générer un devis sans projet (nouveau projet)
+     * Générer un devis sans projet (nouveau projet)
      */
     public function generateNewDevis(Request $request): JsonResponse
     {
@@ -450,16 +454,13 @@ class DevisController extends Controller
     /**
      * Méthode privée: Générer les données du devis
      */
-    private function generateDevisData($projet, $data)
+    private function generateDevisData($project, $data)
     {
-        // Ici vous pouvez intégrer votre logique IA
-        // Pour l'instant, on retourne des données mockées
+        $description = $data['description'] ?? ($project ? $project->description : 'Description du project');
 
-        $description = $data['description'] ?? ($projet ? $projet->description : 'Description du projet');
-
-        // Logique simple de calcul basée sur la longueur de la description
+        // Logique simple de calcul
         $baseAmount = strlen($description) * 10;
-        $totalAmount = max(500, min($baseAmount, 10000)); // Entre 500 et 10000
+        $totalAmount = max(500, min($baseAmount, 10000));
 
         return [
             'total_amount' => $totalAmount,
@@ -482,6 +483,43 @@ class DevisController extends Controller
             ]
         ];
     }
+
+
+public function generateDevisFromAI(Request $request)
+{
+    $description = $request->input('description');
+
+    try {
+        $response = OpenAI::responses()->create([
+            'model' => 'gpt-5.1',
+            'input' => "Génère un devis détaillé pour le projet suivant : $description",
+            'temperature' => 0.5, // optionnel : créativité contrôlée
+        ]);
+
+        $aiText = $response->output_text;
+
+        $devis = Devis::create([
+            'numero_devis' => $this->generateDevisNumber(),
+            'description' => $aiText,
+            'montant_total' => 0, // à calculer si nécessaire
+            'devise' => 'EUR',
+            'statut' => 'brouillon',
+            'date_generation' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'quote' => $devis,
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Erreur lors de la génération AI',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 
     /**
      * Méthode privée: Générer un numéro de devis unique

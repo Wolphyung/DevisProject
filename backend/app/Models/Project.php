@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Project extends Model
 {
     use HasFactory;
+ protected $table = 'projects';
 
     protected $fillable = [
         'user_id',
@@ -35,5 +36,10 @@ class Project extends Model
     public function files()
     {
         return $this->hasMany(ProjectFile::class);
+    }
+        // Relation avec les devis
+    public function devis()
+    {
+        return $this->hasMany(Devis::class, 'id_project', 'id');
     }
 }
